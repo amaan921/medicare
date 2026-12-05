@@ -69,8 +69,10 @@ assert.equal(
 );
 await ok("visits/" + v.id, owner, "PATCH", { status: "CANCELLED" });
 await ok("visits", owner, "POST", book);
-const [visit] = await ok("visits?filter=today", doctor);
-assert.ok(visit, "Re-seed the disposable DB for today before running the test");
+const visit = (await ok("visits?limit=100", doctor)).find(
+  (v) => v.id === 1 && v.status === "CONFIRMED",
+);
+assert.ok(visit, "Restore the disposable DB before running the test");
 await ok("visits/" + visit.id, doctor, "PATCH", { status: "COMPLETED" });
 const item = {
   medicine_id: 1,

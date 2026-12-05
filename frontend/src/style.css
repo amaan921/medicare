@@ -386,3 +386,6 @@ fieldset {
   height: 0.65rem;
   border-radius: 50%;
 }
+.shell > aside {
+  min-width: 0;
+}
