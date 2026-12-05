@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 pg.types.setTypeParser(1082, value => value);
 export const pool = new pg.Pool({connectionString:process.env.DATABASE_URL,options:'-c timezone=Asia/Kolkata'});
+pool.on('error',e=>console.error('Idle database connection dropped',e.message));
 export const rows=async(sql,params=[],db=pool)=>(await db.query(sql,params)).rows;
 export function fail(status,message){throw Object.assign(new Error(message),{status});}
 export async function one(sql,params=[],db=pool){return (await rows(sql,params,db))[0] ?? fail(404,'Record unavailable');}
