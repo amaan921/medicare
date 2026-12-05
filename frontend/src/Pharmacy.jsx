@@ -21,7 +21,7 @@ function InventoryForm({ m = {}, a, done }) {
           await api(
             "medicines" + (m.id ? "/" + m.id : ""),
             m.id ? "PUT" : "POST",
-            f,
+            { ...f, previous_stock: m.stock },
           );
           done();
         })

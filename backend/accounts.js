@@ -142,7 +142,7 @@ accounts.put("/password", async (req, res) => {
 accounts.get("/users", role("ADMIN"), async (req, res) =>
   res.json(
     await rows(
-      "SELECT id,name,email,role,phone,is_active FROM users WHERE concat_ws(' ',name,email,role) ILIKE $1 ORDER BY id DESC LIMIT $2 OFFSET $3",
+      "SELECT u.id,name,email,role,phone,is_active,d.specialization,d.consultation_fee FROM users u LEFT JOIN doctors d ON d.id=u.id WHERE concat_ws(' ',name,email,role) ILIKE $1 ORDER BY u.id DESC LIMIT $2 OFFSET $3",
       [pattern(req.query.q), ...page(req.query)],
     ),
   ),
@@ -162,10 +162,24 @@ accounts.put("/users/:id", role("ADMIN"), async (req, res) => {
       is_active: z.boolean(),
     })
     .parse(req.body);
-  res.json(
-    await one(
-      "UPDATE users SET name=$1,phone=$2,is_active=$3,updated_at=now(),token_version=token_version+1 WHERE id=$4 AND role<>'ADMIN' RETURNING id",
+  const updated = await transaction(async (db) => {
+    const account = await one(
+      "UPDATE users SET name=$1,phone=$2,is_active=$3,updated_at=now(),token_version=token_version+1 WHERE id=$4 AND role<>'ADMIN' RETURNING id,role",
       [u.name, u.phone, u.is_active, id.parse(req.params.id)],
-    ),
-  );
+      db,
+    );
+    if (account.role === "DOCTOR" && req.body.specialization !== undefined) {
+      const specialty = str.parse(req.body.specialization);
+      const fee = z.coerce
+        .number()
+        .nonnegative()
+        .parse(req.body.consultation_fee);
+      await db.query(
+        "UPDATE doctors SET specialization=$1, consultation_fee=$2 WHERE id=$3",
+        [specialty, fee, account.id],
+      );
+    }
+    return account;
+  });
+  res.json(updated);
 });

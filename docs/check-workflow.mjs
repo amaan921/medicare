@@ -70,7 +70,7 @@ assert.equal(
 await ok("visits/" + v.id, owner, "PATCH", { status: "CANCELLED" });
 await ok("visits", owner, "POST", book);
 const visit = (await ok("visits?limit=100", doctor)).find(
-  (v) => v.id === 1 && v.status === "CONFIRMED",
+  (v) => v.reason === "Routine follow-up" && v.status === "CONFIRMED",
 );
 assert.ok(visit, "Restore the disposable DB before running the test");
 await ok("visits/" + visit.id, doctor, "PATCH", { status: "COMPLETED" });
@@ -103,6 +103,12 @@ assert.equal(
   (await ok("medicines?q=Paracetamol", pharma))[0].stock,
   med.stock - 1,
 );
+const stale = await request("medicines/" + med.id, pharma, "PUT", {
+  ...med,
+  previous_stock: med.stock,
+});
+assert.equal(stale.status, 409);
+assert.ok((await ok("users?q=rao", admin))[0].specialization);
 const after = await ok("dashboard", admin);
 assert.equal(
   Number(after.metrics.revenue_inr) - Number(before.metrics.revenue_inr),

@@ -42,19 +42,29 @@ pharmacy.post("/medicines", staff, async (req, res) => {
 });
 pharmacy.put("/medicines/:id", staff, async (req, res) => {
   const m = medicine.parse(req.body);
-  res.json(
-    await one(
-      "UPDATE medicines SET name=$1,category=$2,price=$3,stock=$4,expiry_date=$5 WHERE id=$6 AND is_active RETURNING id",
-      [
-        m.name,
-        m.category,
-        m.price,
-        m.stock,
-        m.expiry_date,
-        id.parse(req.params.id),
-      ],
-    ),
+  const previousStock = z.coerce
+    .number()
+    .int()
+    .nonnegative()
+    .parse(req.body.previous_stock);
+  const [updated] = await rows(
+    "UPDATE medicines SET name=$1, category=$2, price=$3, stock=$4, expiry_date=$5 WHERE id=$6 AND is_active AND stock=$7 RETURNING id",
+    [
+      m.name,
+      m.category,
+      m.price,
+      m.stock,
+      m.expiry_date,
+      id.parse(req.params.id),
+      previousStock,
+    ],
   );
+  if (!updated)
+    fail(
+      409,
+      "Inventory changed. Close the editor and reload the medicine before saving.",
+    );
+  res.json(updated);
 });
 pharmacy.delete("/medicines/:id", staff, async (req, res) =>
   res.json(

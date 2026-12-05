@@ -436,6 +436,23 @@ export function Users() {
               defaultValue={edit.phone}
               required={!edit.id}
             />
+            {edit.role === "DOCTOR" && (
+              <>
+                <Field
+                  name="specialization"
+                  required
+                  defaultValue={edit.specialization}
+                />
+                <Field
+                  name="consultation_fee"
+                  type="number"
+                  min="0"
+                  step=".01"
+                  required
+                  defaultValue={edit.consultation_fee}
+                />
+              </>
+            )}
             {edit.id ? (
               <label>
                 <input
