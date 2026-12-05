@@ -1,1 +1,14 @@
-{"name":"medicare-amaan-khan","private":true,"type":"module","workspaces":["backend","frontend"],"scripts":{"api":"npm run start -w backend","dev":"npm run dev -w frontend","build":"npm run build -w frontend"}}
+{
+  "name": "medicare-amaan-khan",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "api": "npm run start -w backend",
+    "dev": "npm run dev -w frontend",
+    "build": "npm run build -w frontend"
+  }
+}
