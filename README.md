@@ -2,8 +2,6 @@
 
 A four-role outpatient clinic and pharmacy application. A patient books a consultation, a doctor records the visit and prescription, and the patient orders medicines from the clinic pharmacy.
 
-![Admin clinic overview](docs/clinic-overview.png)
-![Patient booking confirmation](docs/booking.png)
 
 ## Stack and folders
 
